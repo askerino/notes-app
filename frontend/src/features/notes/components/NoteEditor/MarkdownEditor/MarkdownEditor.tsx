@@ -7,7 +7,12 @@ import {
   codeBlockSchema,
   setBlockTypeCommand,
 } from "@milkdown/kit/preset/commonmark";
-import { Selection, TextSelection, type Transaction } from "@milkdown/kit/prose/state";
+import {
+  NodeSelection,
+  Selection,
+  TextSelection,
+  type Transaction,
+} from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
 import { replaceAll } from "@milkdown/kit/utils";
 import { Milkdown, MilkdownProvider, useEditor } from "@milkdown/react";
@@ -245,7 +250,7 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
     return () => observer.disconnect();
   }, [get, loading]);
 
-  // Crepe only hides the slash menu and the toolbar when the editor state changes,
+  // Crepe only hides the slash menu, the toolbar and the inline math editor when the editor state changes,
   // so clicking the editor's padding or outside the editor leaves them open.
   useEffect(() => {
     const editor = loading ? undefined : get();
@@ -269,6 +274,15 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
       if (toolbar) {
         // Crepe provides no public API to hide the toolbar, but its visibility is controlled by data-show.
         toolbar.dataset["show"] = "false";
+      }
+      if (findVisibleElementOutside(".milkdown-latex-inline-edit", event.target)) {
+        // Move the selection off the math node, so Crepe hides the editor and cleans up
+        // as when clicking another block. Unconfirmed input is discarded as well.
+        const view = editor.action((ctx) => ctx.get(editorViewCtx));
+        const { doc, selection } = view.state;
+        if (selection instanceof NodeSelection) {
+          view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(selection.to))));
+        }
       }
     };
     document.addEventListener("pointerdown", handlePointerDown, { capture: true });
