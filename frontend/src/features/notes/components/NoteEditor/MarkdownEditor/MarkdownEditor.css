@@ -310,6 +310,10 @@
   pointer-events: none;
 }
 
+.milkdown .crepe-drop-cursor {
+  transition: none;
+}
+
 .milkdown .milkdown-slash-menu {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
