@@ -9,12 +9,14 @@ import {
 } from "@milkdown/kit/preset/commonmark";
 import {
   NodeSelection,
+  Plugin,
   Selection,
   TextSelection,
   type Transaction,
 } from "@milkdown/kit/prose/state";
+import { AttrStep } from "@milkdown/kit/prose/transform";
 import type { EditorView } from "@milkdown/kit/prose/view";
-import { replaceAll } from "@milkdown/kit/utils";
+import { $prose, replaceAll } from "@milkdown/kit/utils";
 import { Milkdown, MilkdownProvider, useEditor } from "@milkdown/react";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 
@@ -47,6 +49,33 @@ function openNextMathBlockForEditing(ctx: Ctx) {
     }
   });
 }
+
+// Crepe shows the inline math editor while a math node is selected.
+// Moving the selection after the node makes Crepe hide the editor and clean it up.
+function selectAfterSelectedNode(tr: Transaction) {
+  return tr.setSelection(TextSelection.near(tr.doc.resolve(tr.selection.to)));
+}
+
+// Crepe keeps the math node selected after confirming with Enter or the confirm button,
+// which keeps the inline math editor open.
+const closeInlineMathEditorOnConfirm = $prose(
+  () =>
+    new Plugin({
+      appendTransaction: (transactions, _oldState, newState) => {
+        const { selection } = newState;
+        if (!(selection instanceof NodeSelection) || selection.node.type.name !== "math_inline") {
+          return null;
+        }
+        const isConfirmed = transactions.some((tr) =>
+          tr.steps.some(
+            (step) =>
+              step instanceof AttrStep && step.attr === "value" && step.pos === selection.from,
+          ),
+        );
+        return isConfirmed ? selectAfterSelectedNode(newState.tr) : null;
+      },
+    }),
+);
 
 function isNavigateToTitleKey(view: EditorView, event: KeyboardEvent) {
   return (
@@ -207,6 +236,7 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
         },
       }));
     });
+    crepe.editor.use(closeInlineMathEditorOnConfirm);
 
     crepe.on((listener) => {
       listener.markdownUpdated((_ctx, markdown) => {
@@ -276,12 +306,10 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
         toolbar.dataset["show"] = "false";
       }
       if (findVisibleElementOutside(".milkdown-latex-inline-edit", event.target)) {
-        // Move the selection off the math node, so Crepe hides the editor and cleans up
-        // as when clicking another block. Unconfirmed input is discarded as well.
+        // Unconfirmed input is discarded, as when clicking another block.
         const view = editor.action((ctx) => ctx.get(editorViewCtx));
-        const { doc, selection } = view.state;
-        if (selection instanceof NodeSelection) {
-          view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(selection.to))));
+        if (view.state.selection instanceof NodeSelection) {
+          view.dispatch(selectAfterSelectedNode(view.state.tr));
         }
       }
     };
