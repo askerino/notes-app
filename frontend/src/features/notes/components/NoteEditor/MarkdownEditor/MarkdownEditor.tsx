@@ -133,6 +133,7 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
       features: {
         [Crepe.Feature.AI]: false,
         [Crepe.Feature.TopBar]: false,
+        [Crepe.Feature.Toolbar]: false,
         [Crepe.Feature.ImageBlock]: false,
       },
       featureConfigs: {
@@ -183,14 +184,6 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
               },
             });
           },
-        },
-        [Crepe.Feature.Toolbar]: {
-          boldLabel: "太字",
-          italicLabel: "斜体",
-          strikethroughLabel: "取り消し線",
-          codeLabel: "インラインコード",
-          latexLabel: "数式",
-          linkLabel: "リンク",
         },
         [Crepe.Feature.LinkTooltip]: {
           inputPlaceholder: "URLを入力",
@@ -280,7 +273,7 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
     return () => observer.disconnect();
   }, [get, loading]);
 
-  // Crepe only hides the slash menu, the toolbar and the inline math editor when the editor state changes,
+  // Crepe only hides the slash menu and the inline math editor when the editor state changes,
   // so clicking the editor's padding or outside the editor leaves them open.
   useEffect(() => {
     const editor = loading ? undefined : get();
@@ -299,11 +292,6 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
       if (findVisibleElementOutside(".milkdown-slash-menu", event.target)) {
         // Crepe doesn't export menuAPI, so access it by its name, "menuAPICtx".
         editor.action((ctx) => ctx.get<{ hide: () => void }, "menuAPICtx">("menuAPICtx").hide());
-      }
-      const toolbar = findVisibleElementOutside(".milkdown-toolbar", event.target);
-      if (toolbar) {
-        // Crepe provides no public API to hide the toolbar, but its visibility is controlled by data-show.
-        toolbar.dataset["show"] = "false";
       }
       if (findVisibleElementOutside(".milkdown-latex-inline-edit", event.target)) {
         // Unconfirmed input is discarded, as when clicking another block.

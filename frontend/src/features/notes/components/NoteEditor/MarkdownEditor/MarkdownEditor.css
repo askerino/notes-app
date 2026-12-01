@@ -358,26 +358,9 @@
   height: 18px;
 }
 
-.milkdown .milkdown-toolbar .toolbar-item {
-  margin: 10px 0;
-}
-
-.milkdown .milkdown-toolbar .toolbar-item:first-child {
-  margin: 10px 0 10px 10px;
-}
-
-.milkdown .milkdown-toolbar .toolbar-item:last-child {
-  margin: 10px 10px 10px 0;
-}
-
-.milkdown .milkdown-toolbar .divider {
-  margin: 15px 10px;
-}
-
 .milkdown .milkdown-link-edit,
 .milkdown .milkdown-link-preview,
 .milkdown .milkdown-latex-inline-edit,
-.milkdown .milkdown-slash-menu,
-.milkdown .milkdown-toolbar {
+.milkdown .milkdown-slash-menu {
   z-index: 50;
 }
