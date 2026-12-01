@@ -63,19 +63,22 @@
 }
 
 .milkdown .ProseMirror {
-  min-height: 22rem;
-  padding: 1rem 1.25rem 6rem;
   outline: none;
 }
 
+.milkdown > .ProseMirror {
+  min-height: 22rem;
+  padding: 1rem 1.25rem 6rem;
+}
+
 @media (min-width: 40rem) {
-  .milkdown .ProseMirror {
+  .milkdown > .ProseMirror {
     padding-inline: 2.5rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .milkdown .ProseMirror {
+  .milkdown > .ProseMirror {
     padding-inline: 6rem;
   }
 }
