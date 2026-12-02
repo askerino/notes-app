@@ -179,6 +179,10 @@
   margin: 1rem 0;
 }
 
+.milkdown > .ProseMirror > .ProseMirror-gapcursor:first-child:has(+ hr)::after {
+  transform: translateY(1rem);
+}
+
 .milkdown .ProseMirror code {
   background: color-mix(in oklch, var(--foreground) 10%, transparent);
 }
