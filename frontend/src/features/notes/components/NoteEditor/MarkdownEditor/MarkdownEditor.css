@@ -317,6 +317,13 @@
   pointer-events: none;
 }
 
+/* Hide the block handle below Tailwind's lg breakpoint. */
+@media (max-width: 63.999rem) {
+  .milkdown .milkdown-block-handle {
+    display: none;
+  }
+}
+
 .milkdown .crepe-drop-cursor {
   transition: none;
 }
