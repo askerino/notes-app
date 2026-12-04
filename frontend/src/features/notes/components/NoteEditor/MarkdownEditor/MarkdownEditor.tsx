@@ -5,6 +5,7 @@ import { type Ctx } from "@milkdown/kit/ctx";
 import {
   clearTextInCurrentBlockCommand,
   codeBlockSchema,
+  hrSchema,
   setBlockTypeCommand,
 } from "@milkdown/kit/preset/commonmark";
 import {
@@ -211,6 +212,42 @@ function EditorInstance({ ref, value, onChange, onNavigateToTitle }: MarkdownEdi
           "aria-label": "本文",
           // Setting aria-live="off" prevents code blocks from being rebuilt when a dialog opens.
           "aria-live": "off",
+        },
+        // Clear the previous CodeMirror caret and select the clicked <hr>.
+        handleDOMEvents: {
+          ...options.handleDOMEvents,
+          mousedown: (view, event) => {
+            if (options.handleDOMEvents?.mousedown?.(view, event) || event.defaultPrevented) {
+              return true;
+            }
+
+            const focused = view.root.activeElement;
+            const divider = event.target;
+            if (
+              !view.editable ||
+              event.button !== 0 ||
+              hasModifierKey(event) ||
+              !(divider instanceof HTMLHRElement) ||
+              !focused?.matches(".cm-content") ||
+              !view.dom.contains(focused)
+            ) {
+              return false;
+            }
+
+            const pos = view.posAtDOM(divider, 0, -1);
+            if (view.state.doc.nodeAt(pos)?.type !== hrSchema.type(ctx)) {
+              return false;
+            }
+
+            event.preventDefault();
+            view.dispatch(
+              view.state.tr
+                .setSelection(NodeSelection.create(view.state.doc, pos))
+                .setMeta("pointer", true),
+            );
+            view.focus();
+            return true;
+          },
         },
         handleKeyDown: (view, event) => {
           if (isNavigateToTitleKey(view, event)) {
