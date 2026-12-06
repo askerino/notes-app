@@ -372,6 +372,14 @@
   height: 18px;
 }
 
+@media (pointer: coarse) {
+  .milkdown .milkdown-slash-menu .menu-groups {
+    max-height: min(12rem, 30dvh);
+    touch-action: pan-y;
+    scroll-behavior: auto;
+  }
+}
+
 .milkdown .milkdown-link-edit,
 .milkdown .milkdown-link-preview,
 .milkdown .milkdown-latex-inline-edit,
